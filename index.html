@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظومة المقسمات — هاتف ليبيا</title>
+  <script src="/js/theme-pre.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- شاشة إعداد المدير الأول (تظهر فقط عند عدم وجود أي مدير) -->
+  <div id="setup-view" class="auth-container" style="display:none;">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="/img/logo.png" alt="شعار هاتف ليبيا" class="auth-logo" onerror="this.style.display='none'" />
+        <h1>منظومة المقسمات</h1>
+        <p>إعداد حساب المدير الأول للمنظومة (مرة واحدة فقط)</p>
+      </div>
+      <form id="setup-form" class="auth-form">
+        <div class="form-group">
+          <label for="setup-fullname">الاسم الكامل</label>
+          <input id="setup-fullname" type="text" required minlength="2" placeholder="مثال: مهند عبدالفتاح بن يوسف" />
+        </div>
+        <div class="form-group">
+          <label for="setup-username">اسم المستخدم</label>
+          <input id="setup-username" type="text" required minlength="3" placeholder="admin" />
+        </div>
+        <div class="form-group">
+          <label for="setup-password">كلمة المرور</label>
+          <input id="setup-password" type="password" required minlength="8" placeholder="8 أحرف على الأقل" />
+        </div>
+        <div class="form-group">
+          <label for="setup-password-confirm">تأكيد كلمة المرور</label>
+          <input id="setup-password-confirm" type="password" required minlength="8" />
+        </div>
+        <div id="setup-error" class="error-banner" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-block">إنشاء حساب المدير والبدء</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="login-view" class="auth-container" style="display:none;">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="/img/logo.png" alt="شعار هاتف ليبيا" class="auth-logo" onerror="this.style.display='none'" />
+        <h1>منظومة المقسمات</h1>
+        <p>تسجيل الدخول إلى النظام</p>
+      </div>
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-username">اسم المستخدم</label>
+          <input id="login-username" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">كلمة المرور</label>
+          <input id="login-password" type="password" required />
+        </div>
+        <div id="login-error" class="error-banner" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-block">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- واجهة التطبيق الرئيسية -->
+  <div id="app-shell" class="app-shell" style="display:none;">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/img/logo.png" alt="شعار هاتف ليبيا" class="brand-logo" onerror="this.style.display='none'" />
+        <span>منظومة المقسمات</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="home">الصفحة الرئيسية</button>
+        <button class="nav-item" data-view="customers">الزبائن</button>
+        <button class="nav-item" data-view="dividers">المقسمات والمعدات</button>
+        <button class="nav-item" data-view="representatives">المندوبين</button>
+        <button class="nav-item" data-view="users">إدارة المستخدمين</button>
+        <button class="nav-item" data-view="settings">الإعدادات</button>
+        <button class="nav-item" data-view="audit">سجل التدقيق</button>
+        <button class="nav-item" data-view="about">حول المنظومة</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="current-user-label" class="user-badge"></div>
+        <button id="theme-toggle-btn" class="btn btn-secondary btn-sm">تبديل المظهر</button>
+        <button id="logout-btn" class="btn btn-danger btn-sm">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- 1. الصفحة الرئيسية -->
+      <section id="view-home" class="page-view active">
+        <h2>الصفحة الرئيسية</h2>
+        <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
+      </section>
+
+      <!-- 2. الزبائن -->
+      <section id="view-customers" class="page-view" style="display:none;">
+        <h2>الزبائن</h2>
+        <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
+      </section>
+
+      <!-- 3. المقسمات والمعدات -->
+      <section id="view-dividers" class="page-view" style="display:none;">
+        <h2>المقسمات والمعدات</h2>
+        <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
+      </section>
+
+      <!-- 4. المندوبين -->
+      <section id="view-representatives" class="page-view" style="display:none;">
+        <h2>المندوبين</h2>
+        <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
+      </section>
+
+      <!-- 5. إدارة المستخدمين -->
+      <section id="view-users" class="page-view" style="display:none;">
+        <div class="section-header">
+          <h2>إدارة المستخدمين</h2>
+          <button id="open-add-user-btn" class="btn btn-primary">إضافة مستخدم</button>
+        </div>
+        <form id="add-user-form" class="card-form" style="display:none;">
+          <div class="form-row">
+            <input id="new-user-fullname" type="text" placeholder="الاسم الكامل" required />
+            <input id="new-user-username" type="text" placeholder="اسم المستخدم" required />
+            <input id="new-user-password" type="password" placeholder="كلمة المرور (8+ أحرف)" required minlength="8" />
+            <select id="new-user-role">
+              <option value="user">مستخدم عادي (صلاحيات كاملة)</option>
+              <option value="admin">مدير</option>
+            </select>
+            <button type="submit" class="btn btn-primary">حفظ</button>
+          </div>
+        </form>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم الكامل</th>
+              <th>اسم المستخدم</th>
+              <th>الدور</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- 6. الإعدادات (بدون قيود الملفات) -->
+      <section id="view-settings" class="page-view" style="display:none;">
+        <h2>الإعدادات</h2>
+        <form id="settings-form" class="card-form">
+          <div class="form-group">
+            <label for="setting-system-name">اسم المنظومة</label>
+            <input id="setting-system-name" type="text" required />
+          </div>
+          <div class="form-group">
+            <label for="setting-default-language">اللغة الافتراضية</label>
+            <select id="setting-default-language">
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="setting-session-hours">مدة الجلسة (بالساعات)</label>
+            <input id="setting-session-hours" type="number" min="1" max="720" required />
+          </div>
+          <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+          <span id="settings-saved-msg" style="display:none; margin-inline-start: 12px;">تم الحفظ بنجاح</span>
+        </form>
+      </section>
+
+      <!-- 7. سجل التدقيق -->
+      <section id="view-audit" class="page-view" style="display:none;">
+        <div class="section-header">
+          <h2>سجل التدقيق</h2>
+          <button id="refresh-audit-btn" class="btn btn-secondary">تحديث</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>المستخدم</th>
+              <th>العملية</th>
+              <th>الكيان</th>
+              <th>العنوان</th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- 8. حول المنظومة -->
+      <section id="view-about" class="page-view" style="display:none;">
+        <h2>حول المنظومة</h2>
+        <div class="about-card">
+          <h3>منظومة المقسمات — شركة هاتف ليبيا</h3>
+          <p>نظام داخلي لإدارة المقسمات والمعدات والزبائن والمندوبين.</p>
+          <h4>فريق التطوير والإعداد:</h4>
+          <ul>
+            <li>مهند عبدالفتاح بن يوسف</li>
+            <li>شهد ابوالقاسم عبدالمنعم</li>
+            <li>مصعب مجدي حودانه</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/script.js"></script>
+</body>
+</html>

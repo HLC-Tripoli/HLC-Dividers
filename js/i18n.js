@@ -1,0 +1,28 @@
+window.I18N = {
+  ar: {
+    appTitle: 'منظومة المقسمات — هاتف ليبيا',
+    navHome: 'الصفحة الرئيسية',
+    navCustomers: 'الزبائن',
+    navDividers: 'المقسمات والمعدات',
+    navRepresentatives: 'المندوبين',
+    navUsers: 'إدارة المستخدمين',
+    navSettings: 'الإعدادات',
+    navAudit: 'سجل التدقيق',
+    navAbout: 'حول المنظومة',
+    logout: 'تسجيل الخروج',
+    emptySectionHint: 'هذا القسم فارغ حالياً وسيتم تطويره وإضافة ميزاته مستقبلاً.',
+  },
+  en: {
+    appTitle: 'HLC Dividers System — Hatif Libya',
+    navHome: 'Home',
+    navCustomers: 'Customers',
+    navDividers: 'Dividers & Equipment',
+    navRepresentatives: 'Representatives',
+    navUsers: 'User Management',
+    navSettings: 'Settings',
+    navAudit: 'Audit Log',
+    navAbout: 'About System',
+    logout: 'Logout',
+    emptySectionHint: 'This section is currently empty and will be expanded in the future.',
+  },
+};

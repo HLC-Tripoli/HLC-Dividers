@@ -1,0 +1,17 @@
+# سياق بناء صورة الواجهة (جذر المستودع)
+.git
+.gitignore
+.github
+scripts
+node_modules
+**/node_modules
+backend
+archive
+deploy/angie/Dockerfile
+.env
+.env.*
+*.log
+docker-compose.yml
+docker-compose.dev.yml
+README.md
+AGENTS.md
