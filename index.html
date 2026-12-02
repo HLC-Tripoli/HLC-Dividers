@@ -9,10 +9,10 @@
 </head>
 <body>
   <!-- شاشة إعداد المدير الأول (تظهر فقط عند عدم وجود أي مدير) -->
-  <div id="setup-view" class="auth-container" style="display:none;">
+  <div id="setup-view" class="auth-container" class="hidden">
     <div class="auth-card">
       <div class="auth-header">
-        <img src="/img/logo.png" alt="شعار هاتف ليبيا" class="auth-logo" onerror="this.style.display='none'" />
+        <img src="/img/logo.svg" alt="شعار هاتف ليبيا" class="auth-logo" />
         <h1>منظومة المقسمات</h1>
         <p>إعداد حساب المدير الأول للمنظومة (مرة واحدة فقط)</p>
       </div>
@@ -33,17 +33,17 @@
           <label for="setup-password-confirm">تأكيد كلمة المرور</label>
           <input id="setup-password-confirm" type="password" required minlength="8" />
         </div>
-        <div id="setup-error" class="error-banner" style="display:none;"></div>
+        <div id="setup-error" class="error-banner" class="hidden"></div>
         <button type="submit" class="btn btn-primary btn-block">إنشاء حساب المدير والبدء</button>
       </form>
     </div>
   </div>
 
   <!-- شاشة تسجيل الدخول -->
-  <div id="login-view" class="auth-container" style="display:none;">
+  <div id="login-view" class="auth-container" class="hidden">
     <div class="auth-card">
       <div class="auth-header">
-        <img src="/img/logo.png" alt="شعار هاتف ليبيا" class="auth-logo" onerror="this.style.display='none'" />
+        <img src="/img/logo.svg" alt="شعار هاتف ليبيا" class="auth-logo" />
         <h1>منظومة المقسمات</h1>
         <p>تسجيل الدخول إلى النظام</p>
       </div>
@@ -56,17 +56,17 @@
           <label for="login-password">كلمة المرور</label>
           <input id="login-password" type="password" required />
         </div>
-        <div id="login-error" class="error-banner" style="display:none;"></div>
+        <div id="login-error" class="error-banner" class="hidden"></div>
         <button type="submit" class="btn btn-primary btn-block">دخول</button>
       </form>
     </div>
   </div>
 
   <!-- واجهة التطبيق الرئيسية -->
-  <div id="app-shell" class="app-shell" style="display:none;">
+  <div id="app-shell" class="app-shell" class="hidden">
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <img src="/img/logo.png" alt="شعار هاتف ليبيا" class="brand-logo" onerror="this.style.display='none'" />
+        <img src="/img/logo.svg" alt="شعار هاتف ليبيا" class="brand-logo" />
         <span>منظومة المقسمات</span>
       </div>
       <nav class="sidebar-nav">
@@ -94,30 +94,30 @@
       </section>
 
       <!-- 2. الزبائن -->
-      <section id="view-customers" class="page-view" style="display:none;">
+      <section id="view-customers" class="page-view" class="hidden">
         <h2>الزبائن</h2>
         <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
       </section>
 
       <!-- 3. المقسمات والمعدات -->
-      <section id="view-dividers" class="page-view" style="display:none;">
+      <section id="view-dividers" class="page-view" class="hidden">
         <h2>المقسمات والمعدات</h2>
         <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
       </section>
 
       <!-- 4. المندوبين -->
-      <section id="view-representatives" class="page-view" style="display:none;">
+      <section id="view-representatives" class="page-view" class="hidden">
         <h2>المندوبين</h2>
         <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
       </section>
 
       <!-- 5. إدارة المستخدمين -->
-      <section id="view-users" class="page-view" style="display:none;">
+      <section id="view-users" class="page-view" class="hidden">
         <div class="section-header">
           <h2>إدارة المستخدمين</h2>
           <button id="open-add-user-btn" class="btn btn-primary">إضافة مستخدم</button>
         </div>
-        <form id="add-user-form" class="card-form" style="display:none;">
+        <form id="add-user-form" class="card-form" class="hidden">
           <div class="form-row">
             <input id="new-user-fullname" type="text" placeholder="الاسم الكامل" required />
             <input id="new-user-username" type="text" placeholder="اسم المستخدم" required />
@@ -145,7 +145,7 @@
       </section>
 
       <!-- 6. الإعدادات (بدون قيود الملفات) -->
-      <section id="view-settings" class="page-view" style="display:none;">
+      <section id="view-settings" class="page-view" class="hidden">
         <h2>الإعدادات</h2>
         <form id="settings-form" class="card-form">
           <div class="form-group">
@@ -164,12 +164,12 @@
             <input id="setting-session-hours" type="number" min="1" max="720" required />
           </div>
           <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
-          <span id="settings-saved-msg" style="display:none; margin-inline-start: 12px;">تم الحفظ بنجاح</span>
+          <span id="settings-saved-msg" class="hidden saved-msg">تم الحفظ بنجاح</span>
         </form>
       </section>
 
       <!-- 7. سجل التدقيق -->
-      <section id="view-audit" class="page-view" style="display:none;">
+      <section id="view-audit" class="page-view" class="hidden">
         <div class="section-header">
           <h2>سجل التدقيق</h2>
           <button id="refresh-audit-btn" class="btn btn-secondary">تحديث</button>
@@ -189,7 +189,7 @@
       </section>
 
       <!-- 8. حول المنظومة -->
-      <section id="view-about" class="page-view" style="display:none;">
+      <section id="view-about" class="page-view" class="hidden">
         <h2>حول المنظومة</h2>
         <div class="about-card">
           <h3>منظومة المقسمات — شركة هاتف ليبيا</h3>

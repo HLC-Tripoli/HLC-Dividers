@@ -6,10 +6,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentUser = null;
 
   function showOnly(viewEl) {
-    setupView.style.display = 'none';
-    loginView.style.display = 'none';
-    appShell.style.display = 'none';
-    viewEl.style.display = '';
+    setupView.classList.add('hidden');
+    loginView.classList.add('hidden');
+    appShell.classList.add('hidden');
+    viewEl.classList.remove('hidden');
   }
 
   function switchPage(viewName) {
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('setup-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = document.getElementById('setup-error');
-    errEl.style.display = 'none';
+    errEl.classList.add('hidden');
 
     const fullName = document.getElementById('setup-fullname').value.trim();
     const username = document.getElementById('setup-username').value.trim();
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (password !== confirm) {
       errEl.textContent = 'كلمتا المرور غير متطابقتين';
-      errEl.style.display = '';
+      errEl.classList.remove('hidden');
       return;
     }
 
@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
       enterApp();
     } catch (err) {
       errEl.textContent = err.message;
-      errEl.style.display = '';
+      errEl.classList.remove('hidden');
     }
   });
 
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = document.getElementById('login-error');
-    errEl.style.display = 'none';
+    errEl.classList.add('hidden');
 
     const username = document.getElementById('login-username').value.trim();
     const password = document.getElementById('login-password').value;
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
       enterApp();
     } catch (err) {
       errEl.textContent = err.message;
-      errEl.style.display = '';
+      errEl.classList.remove('hidden');
     }
   });
 
@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // إدارة المستخدمين
   document.getElementById('open-add-user-btn').addEventListener('click', () => {
     const form = document.getElementById('add-user-form');
-    form.style.display = form.style.display === 'none' ? '' : 'none';
+    form.classList.toggle('hidden');
   });
 
   document.getElementById('add-user-form').addEventListener('submit', async (e) => {
@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     await window.Api.createUser({ fullName, username, password, role });
     e.target.reset();
-    e.target.style.display = 'none';
+    e.target.classList.add('hidden');
     loadUsers();
   });
 
@@ -166,8 +166,8 @@ document.addEventListener('DOMContentLoaded', () => {
       session_timeout_hours: Number(document.getElementById('setting-session-hours').value),
     });
     const msg = document.getElementById('settings-saved-msg');
-    msg.style.display = '';
-    setTimeout(() => { msg.style.display = 'none'; }, 2500);
+    msg.classList.remove('hidden');
+    setTimeout(() => { msg.classList.add('hidden'); }, 2500);
   });
 
   // سجل التدقيق
