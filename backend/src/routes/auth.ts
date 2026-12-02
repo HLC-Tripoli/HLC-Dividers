@@ -6,17 +6,23 @@ import type { AppConfig } from '../config.js';
 import { recordAudit } from '../lib/audit.js';
 import { SESSION_COOKIE_NAME, createAuthGuards } from '../plugins/auth.js';
 
+function resolveCookieSecure(request: { headers: Record<string, unknown>; protocol?: string }, config: AppConfig): boolean {
+  if (typeof config.cookieSecure === 'boolean') return config.cookieSecure;
+  const proto = String(request.headers['x-forwarded-proto'] ?? request.protocol ?? 'http');
+  return proto.split(',')[0]?.trim().toLowerCase() === 'https';
+}
+
 function setSessionCookie(
   reply: FastifyReply,
   sessionId: string,
   ttlHours: number,
-  isProd: boolean
+  secure: boolean
 ) {
   reply.setCookie(SESSION_COOKIE_NAME, sessionId, {
     path: '/',
     httpOnly: true,
     sameSite: 'lax',
-    secure: isProd,
+    secure,
     signed: true,
     maxAge: ttlHours * 3600,
   });
@@ -90,7 +96,7 @@ export async function registerAuthRoutes(
       [sessionId, user.id, String(config.sessionTtlHours)]
     );
 
-    setSessionCookie(reply, sessionId, config.sessionTtlHours, config.nodeEnv === 'production');
+    setSessionCookie(reply, sessionId, config.sessionTtlHours, resolveCookieSecure(request, config));
 
     await recordAudit(pool, {
       userId: user.id,
@@ -152,7 +158,7 @@ export async function registerAuthRoutes(
       [sessionId, user.id, String(config.sessionTtlHours)]
     );
 
-    setSessionCookie(reply, sessionId, config.sessionTtlHours, config.nodeEnv === 'production');
+    setSessionCookie(reply, sessionId, config.sessionTtlHours, resolveCookieSecure(request, config));
 
     await recordAudit(pool, {
       userId: user.id,

@@ -10,6 +10,7 @@ const testConfig: AppConfig = {
   host: '127.0.0.1',
   databaseUrl: 'postgresql://test:test@localhost:5432/test',
   cookieSecret: 'test_cookie_secret_1234567890123456',
+  cookieSecure: false,
   sessionTtlHours: 24,
 };
 
