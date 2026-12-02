@@ -1,213 +1,494 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منظومة المقسمات — هاتف ليبيا</title>
-  <script src="/js/theme-pre.js"></script>
-  <link rel="stylesheet" href="/css/style.css" />
-</head>
-<body>
-  <!-- شاشة إعداد المدير الأول (تظهر فقط عند عدم وجود أي مدير) -->
-  <div id="setup-view" class="auth-container" class="hidden">
-    <div class="auth-card">
-      <div class="auth-header">
-        <img src="/img/logo.svg" alt="شعار هاتف ليبيا" class="auth-logo" />
-        <h1>منظومة المقسمات</h1>
-        <p>إعداد حساب المدير الأول للمنظومة (مرة واحدة فقط)</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>منظومة المقسمات — هاتف ليبيا</title>
+    <meta name="theme-color" content="#f4f6f9" />
+    <script src="./js/theme-pre.js?v=1.0.2"></script>
+    <link rel="stylesheet" href="./css/style.css?v=1.0.2" />
+    <link rel="icon" href="./img/logo.svg" />
+    <meta name="referrer" content="same-origin" />
+  </head>
+
+  <body>
+    <!-- شاشة الإقلاع: تظهر حتى ينتهي التحقق من الجلسة -->
+    <div id="bootScreen" class="boot-screen">
+      <div class="boot-box">
+        <div class="spinner" aria-hidden="true"></div>
+        <p data-i18n="boot_checking">جارٍ التحقق من الجلسة…</p>
       </div>
-      <form id="setup-form" class="auth-form">
-        <div class="form-group">
-          <label for="setup-fullname">الاسم الكامل</label>
-          <input id="setup-fullname" type="text" required minlength="2" placeholder="مثال: مهند عبدالفتاح بن يوسف" />
-        </div>
-        <div class="form-group">
-          <label for="setup-username">اسم المستخدم</label>
-          <input id="setup-username" type="text" required minlength="3" placeholder="admin" />
-        </div>
-        <div class="form-group">
-          <label for="setup-password">كلمة المرور</label>
-          <input id="setup-password" type="password" required minlength="8" placeholder="8 أحرف على الأقل" />
-        </div>
-        <div class="form-group">
-          <label for="setup-password-confirm">تأكيد كلمة المرور</label>
-          <input id="setup-password-confirm" type="password" required minlength="8" />
-        </div>
-        <div id="setup-error" class="error-banner" class="hidden"></div>
-        <button type="submit" class="btn btn-primary btn-block">إنشاء حساب المدير والبدء</button>
-      </form>
     </div>
-  </div>
 
-  <!-- شاشة تسجيل الدخول -->
-  <div id="login-view" class="auth-container" class="hidden">
-    <div class="auth-card">
-      <div class="auth-header">
-        <img src="/img/logo.svg" alt="شعار هاتف ليبيا" class="auth-logo" />
-        <h1>منظومة المقسمات</h1>
-        <p>تسجيل الدخول إلى النظام</p>
-      </div>
-      <form id="login-form" class="auth-form">
-        <div class="form-group">
-          <label for="login-username">اسم المستخدم</label>
-          <input id="login-username" type="text" required />
+    <div class="app" id="app" hidden>
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"><img src="./img/logo.svg" alt="" /></div>
+          <div>
+            <h2 data-i18n="brand_name">هاتف ليبيا</h2>
+            <p data-i18n="brand_sub">منظومة المقسمات</p>
+          </div>
         </div>
-        <div class="form-group">
-          <label for="login-password">كلمة المرور</label>
-          <input id="login-password" type="password" required />
+        <button class="menu active" data-page="home" type="button">
+          🏠 <span data-i18n="nav_home">الصفحة الرئيسية</span>
+        </button>
+        <button class="menu" data-page="customers" type="button">
+          👤 <span data-i18n="nav_customers">الزبائن</span>
+        </button>
+        <button class="menu" data-page="dividers" type="button">
+          🖧 <span data-i18n="nav_dividers">المقسمات والمعدات</span>
+        </button>
+        <button class="menu" data-page="representatives" type="button">
+          🚚 <span data-i18n="nav_representatives">المندوبين</span>
+        </button>
+        <button class="menu" data-page="users" type="button">
+          👥 <span data-i18n="nav_users">إدارة المستخدمين</span>
+        </button>
+        <button class="menu" data-page="settings" type="button">
+          ⚙️ <span data-i18n="nav_settings">الإعدادات</span>
+        </button>
+        <button class="menu" data-page="audit" type="button">
+          📜 <span data-i18n="nav_audit">سجل التدقيق</span>
+        </button>
+        <button class="menu" data-page="about" type="button">
+          ℹ️ <span data-i18n="nav_about">حول المنظومة</span>
+        </button>
+        <div class="sidebar-footer">
+          <span data-i18n="brand_sub">منظومة المقسمات</span><br />
+          <span id="sidebarVersion">v1.0</span>
         </div>
-        <div id="login-error" class="error-banner" class="hidden"></div>
-        <button type="submit" class="btn btn-primary btn-block">دخول</button>
-      </form>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-title-wrap">
+            <button
+              id="sidebarToggle"
+              class="sidebar-toggle-button"
+              type="button"
+              title="إخفاء القائمة الجانبية"
+              aria-label="إخفاء القائمة الجانبية"
+              aria-expanded="true"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <button
+              id="backToHomeButton"
+              class="back-button"
+              type="button"
+              title="الرجوع إلى الصفحة الرئيسية"
+              aria-label="الرجوع إلى الصفحة الرئيسية"
+              hidden
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+            <div>
+              <h1 id="pageTitle" data-i18n="nav_home">الصفحة الرئيسية</h1>
+              <p id="today"></p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button
+              type="button"
+              id="langToggle"
+              class="lang-toggle-button"
+              title="Switch to English"
+              aria-label="Switch to English"
+            >
+              EN
+            </button>
+            <div class="theme-toggle-slot" data-theme-toggle></div>
+            <div class="user-badge">
+              <span class="avatar" id="userAvatar">؟</span>
+              <div class="user-meta">
+                <strong id="userName">—</strong>
+                <small id="userRoleLabel">—</small>
+              </div>
+              <button type="button" class="logout-button" id="logoutButton" data-i18n="logout">
+                تسجيل الخروج
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- 1. الصفحة الرئيسية -->
+        <section id="home" class="page active">
+          <div class="welcome">
+            <div>
+              <h2 data-i18n="home_greeting">مرحباً بك في منظومة المقسمات</h2>
+              <p data-i18n="empty_section_desc">هذا القسم فارغ حالياً وسيتم إضافة ميزاته وتطويره مستقبلاً.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. الزبائن -->
+        <section id="customers" class="page">
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2 data-i18n="nav_customers">الزبائن</h2>
+                <p data-i18n="empty_section_desc">هذا القسم فارغ حالياً وسيتم إضافة ميزاته وتطويره مستقبلاً.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. المقسمات والمعدات -->
+        <section id="dividers" class="page">
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2 data-i18n="nav_dividers">المقسمات والمعدات</h2>
+                <p data-i18n="empty_section_desc">هذا القسم فارغ حالياً وسيتم إضافة ميزاته وتطويره مستقبلاً.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. المندوبين -->
+        <section id="representatives" class="page">
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2 data-i18n="nav_representatives">المندوبين</h2>
+                <p data-i18n="empty_section_desc">هذا القسم فارغ حالياً وسيتم إضافة ميزاته وتطويره مستقبلاً.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. إدارة المستخدمين -->
+        <section id="users" class="page">
+          <div class="stats">
+            <div class="stat-card">
+              <div class="stat-top">
+                <span data-i18n="users_stat_total">إجمالي المستخدمين</span>
+                <span>👥</span>
+              </div>
+              <h2 id="usersTotalCount">0</h2>
+              <small data-i18n="users_stat_total_sub">مستخدمين مسجلين في المنظومة</small>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2 data-i18n="users_title">إدارة المستخدمين</h2>
+                <p data-i18n="users_desc">إنشاء الحسابات وتعديل الأدوار والتعطيل وإعادة تعيين كلمات المرور.</p>
+              </div>
+              <button class="button" id="addUserButton" type="button" data-i18n="add_user">
+                + إضافة مستخدم
+              </button>
+            </div>
+            <div class="filters">
+              <input id="usersSearch" class="search" data-i18n-placeholder="users_search_placeholder" placeholder="اسم المستخدم أو الاسم الكامل..." type="search" />
+              <select id="usersRoleFilter">
+                <option value="" data-i18n="all_roles">جميع الأدوار</option>
+                <option value="admin" data-i18n="role_admin">مدير النظام</option>
+                <option value="user" data-i18n="role_user">مستخدم</option>
+              </select>
+              <select id="usersStatusFilter">
+                <option value="" data-i18n="all_statuses">الجميع</option>
+                <option value="true" data-i18n="active">نشِط</option>
+                <option value="false" data-i18n="disabled">معطَّل</option>
+              </select>
+            </div>
+            <div id="usersTable"></div>
+          </div>
+        </section>
+
+        <!-- 6. الإعدادات (بدون قيود الملفات) -->
+        <section id="settings" class="page">
+          <div class="panel">
+            <h2 data-i18n="settings_my_account">حسابي</h2>
+            <p data-i18n="settings_password_desc">تغيير كلمة المرور الخاصة بحسابك.</p>
+            <form id="changePasswordForm" class="stacked-form">
+              <label for="currentPassword" data-i18n="current_password_label">كلمة المرور الحالية</label>
+              <input id="currentPassword" type="password" autocomplete="current-password" required data-i18n-placeholder="current_password_placeholder" placeholder="أدخل كلمة المرور الحالية" />
+              <label for="newPassword" data-i18n="new_password_label">كلمة المرور الجديدة</label>
+              <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required data-i18n-placeholder="new_password_placeholder" placeholder="8 أحرف على الأقل" />
+              <label for="confirmNewPassword" data-i18n="confirm_new_password_label">تأكيد كلمة المرور الجديدة *</label>
+              <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required data-i18n-placeholder="confirm_new_password_placeholder" placeholder="أعد إدخال كلمة المرور الجديدة" />
+              <div id="changePasswordError" class="alert alert-error" hidden></div>
+              <div class="form-actions">
+                <button class="button" type="submit" data-i18n="update_password_btn">تغيير كلمة المرور</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2 data-i18n="settings_general_title">الإعدادات العامة</h2>
+                <p data-i18n="settings_general_desc">إعدادات اسم المنظومة واللغة الافتراضية ومدة الجلسة.</p>
+              </div>
+            </div>
+            <form id="settingsForm" class="stacked-form">
+              <label for="settingSystemName" data-i18n="setting_system_name_label">اسم المنظومة</label>
+              <input id="settingSystemName" type="text" required />
+              <label for="settingDefaultLanguage" data-i18n="setting_default_lang_label">اللغة الافتراضية</label>
+              <select id="settingDefaultLanguage">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+              </select>
+              <label for="settingSessionHours" data-i18n="setting_session_hours_label">مدة الجلسة (بالساعات)</label>
+              <input id="settingSessionHours" type="number" min="1" max="720" required />
+              <div class="form-actions">
+                <button class="button" type="submit" data-i18n="save_settings_btn">حفظ الإعدادات</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 7. سجل التدقيق -->
+        <section id="audit" class="page">
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2 data-i18n="audit_title">سجل التدقيق</h2>
+                <p data-i18n="audit_desc">تتبّع عمليات الدخول وإدارة المستخدمين وتعديل الإعدادات.</p>
+              </div>
+            </div>
+            <div class="filters">
+              <input id="auditActionFilter" class="search" data-i18n-placeholder="audit_action_placeholder" placeholder="نوع العملية (مثال: LOGIN)" />
+              <button class="button secondary-button" id="auditRefreshButton" type="button" data-i18n="refresh">
+                تحديث
+              </button>
+            </div>
+            <div id="auditTable"></div>
+          </div>
+        </section>
+
+        <!-- 8. حول المنظومة -->
+        <section id="about" class="page">
+          <div class="custom-team-container">
+            <div class="custom-section-head">
+              <div>
+                <h2 class="custom-section-title" data-i18n="about_section_title">فريق التطوير والبرمجة</h2>
+                <p class="custom-section-desc" data-i18n="about_section_desc">المهندسون القائمون على تصميم وتطوير وصيانة المنظومة</p>
+              </div>
+            </div>
+
+            <div class="custom-cards-grid">
+              <!-- Developer 1: مهند عبدالفتاح بن يوسف -->
+              <article class="custom-team-card">
+                <div class="custom-card-ambient" aria-hidden="true"></div>
+                <div class="custom-avatar-wrap">
+                  <div class="custom-avatar-ring" aria-hidden="true"></div>
+                  <div class="custom-avatar">
+                    <span>م</span>
+                  </div>
+                </div>
+                <h3 class="custom-card-name">مهند عبدالفتاح بن يوسف</h3>
+                <span class="custom-role-chip">
+                  <svg class="team-icon team-icon-xs" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                  <span data-i18n="about_role_dev1">مهندس برمجيات وتطوير النظم</span>
+                </span>
+              </article>
+
+              <!-- Developer 2: شهد ابوالقاسم عبدالمنعم -->
+              <article class="custom-team-card">
+                <div class="custom-card-ambient" aria-hidden="true"></div>
+                <div class="custom-avatar-wrap">
+                  <div class="custom-avatar-ring" aria-hidden="true"></div>
+                  <div class="custom-avatar">
+                    <span>ش</span>
+                  </div>
+                </div>
+                <h3 class="custom-card-name">شهد ابوالقاسم عبدالمنعم</h3>
+                <span class="custom-role-chip">
+                  <svg class="team-icon team-icon-xs" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                  <span data-i18n="about_role_dev2">مهندسة برمجيات وتطوير النظم</span>
+                </span>
+              </article>
+
+              <!-- Developer 3: مصعب مجدي حودانه -->
+              <article class="custom-team-card">
+                <div class="custom-card-ambient" aria-hidden="true"></div>
+                <div class="custom-avatar-wrap">
+                  <div class="custom-avatar-ring" aria-hidden="true"></div>
+                  <div class="custom-avatar">
+                    <span>م</span>
+                  </div>
+                </div>
+                <h3 class="custom-card-name">مصعب مجدي حودانه</h3>
+                <span class="custom-role-chip">
+                  <svg class="team-icon team-icon-xs" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                  <span data-i18n="about_role_dev3">مهندس برمجيات وتطوير النظم</span>
+                </span>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
-  </div>
 
-  <!-- واجهة التطبيق الرئيسية -->
-  <div id="app-shell" class="app-shell" class="hidden">
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <img src="/img/logo.svg" alt="شعار هاتف ليبيا" class="brand-logo" />
-        <span>منظومة المقسمات</span>
-      </div>
-      <nav class="sidebar-nav">
-        <button class="nav-item active" data-view="home">الصفحة الرئيسية</button>
-        <button class="nav-item" data-view="customers">الزبائن</button>
-        <button class="nav-item" data-view="dividers">المقسمات والمعدات</button>
-        <button class="nav-item" data-view="representatives">المندوبين</button>
-        <button class="nav-item" data-view="users">إدارة المستخدمين</button>
-        <button class="nav-item" data-view="settings">الإعدادات</button>
-        <button class="nav-item" data-view="audit">سجل التدقيق</button>
-        <button class="nav-item" data-view="about">حول المنظومة</button>
-      </nav>
-      <div class="sidebar-footer">
-        <div id="current-user-label" class="user-badge"></div>
-        <button id="theme-toggle-btn" class="btn btn-secondary btn-sm">تبديل المظهر</button>
-        <button id="logout-btn" class="btn btn-danger btn-sm">تسجيل الخروج</button>
-      </div>
-    </aside>
-
-    <main class="main-content">
-      <!-- 1. الصفحة الرئيسية -->
-      <section id="view-home" class="page-view active">
-        <h2>الصفحة الرئيسية</h2>
-        <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
-      </section>
-
-      <!-- 2. الزبائن -->
-      <section id="view-customers" class="page-view" class="hidden">
-        <h2>الزبائن</h2>
-        <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
-      </section>
-
-      <!-- 3. المقسمات والمعدات -->
-      <section id="view-dividers" class="page-view" class="hidden">
-        <h2>المقسمات والمعدات</h2>
-        <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
-      </section>
-
-      <!-- 4. المندوبين -->
-      <section id="view-representatives" class="page-view" class="hidden">
-        <h2>المندوبين</h2>
-        <div class="empty-state">هذا القسم فارغ حالياً وسيتم تطويره مستقبلاً.</div>
-      </section>
-
-      <!-- 5. إدارة المستخدمين -->
-      <section id="view-users" class="page-view" class="hidden">
-        <div class="section-header">
-          <h2>إدارة المستخدمين</h2>
-          <button id="open-add-user-btn" class="btn btn-primary">إضافة مستخدم</button>
+    <!-- نموذج إضافة/تعديل مستخدم -->
+    <div class="modal" id="userModal" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 id="userModalTitle" data-i18n="user_modal_add">إضافة مستخدم</h2>
+          <button type="button" class="close-button" id="closeUserModal" aria-label="إغلاق">✕</button>
         </div>
-        <form id="add-user-form" class="card-form" class="hidden">
-          <div class="form-row">
-            <input id="new-user-fullname" type="text" placeholder="الاسم الكامل" required />
-            <input id="new-user-username" type="text" placeholder="اسم المستخدم" required />
-            <input id="new-user-password" type="password" placeholder="كلمة المرور (8+ أحرف)" required minlength="8" />
-            <select id="new-user-role">
-              <option value="user">مستخدم عادي (صلاحيات كاملة)</option>
-              <option value="admin">مدير</option>
-            </select>
-            <button type="submit" class="btn btn-primary">حفظ</button>
+        <form id="userForm">
+          <div id="userFormError" class="alert alert-error" hidden></div>
+          <div id="userUsernameField">
+            <label for="userUsername" data-i18n="user_username_label">اسم المستخدم *</label>
+            <input id="userUsername" minlength="3" maxlength="64" autocomplete="off" placeholder="مثال: m.benyousef" required />
+          </div>
+          <label for="userDisplayName" data-i18n="user_fullname_label">الاسم الكامل *</label>
+          <input id="userDisplayName" maxlength="150" placeholder="مثال: مهند عبدالفتاح بن يوسف" required />
+          <label for="userRole" data-i18n="user_role_label">الدور *</label>
+          <select id="userRole">
+            <option value="user" data-i18n="role_user">مستخدم (صلاحيات كاملة)</option>
+            <option value="admin" data-i18n="role_admin">مدير النظام</option>
+          </select>
+          <div id="userPasswordField">
+            <label for="userPassword" data-i18n="user_password_label">كلمة المرور *</label>
+            <input id="userPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" placeholder="8 أحرف على الأقل" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="button" id="saveUserButton" data-i18n="save">حفظ المستخدم</button>
+            <button type="button" class="button secondary-button" id="cancelUserButton" data-i18n="cancel">إلغاء</button>
           </div>
         </form>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>الاسم الكامل</th>
-              <th>اسم المستخدم</th>
-              <th>الدور</th>
-              <th>الحالة</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody id="users-tbody"></tbody>
-        </table>
-      </section>
+      </div>
+    </div>
 
-      <!-- 6. الإعدادات (بدون قيود الملفات) -->
-      <section id="view-settings" class="page-view" class="hidden">
-        <h2>الإعدادات</h2>
-        <form id="settings-form" class="card-form">
-          <div class="form-group">
-            <label for="setting-system-name">اسم المنظومة</label>
-            <input id="setting-system-name" type="text" required />
-          </div>
-          <div class="form-group">
-            <label for="setting-default-language">اللغة الافتراضية</label>
-            <select id="setting-default-language">
-              <option value="ar">العربية</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="setting-session-hours">مدة الجلسة (بالساعات)</label>
-            <input id="setting-session-hours" type="number" min="1" max="720" required />
-          </div>
-          <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
-          <span id="settings-saved-msg" class="hidden saved-msg">تم الحفظ بنجاح</span>
+    <div id="toast" class="toast"></div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="login-screen is-hidden">
+      <div class="login-top-controls">
+        <button
+          type="button"
+          id="loginLangToggle"
+          class="lang-toggle-button login-lang-toggle"
+          title="Switch to English"
+          aria-label="Switch to English"
+        >
+          EN
+        </button>
+        <div class="login-theme-toggle" data-theme-toggle></div>
+      </div>
+      <div class="login-box">
+        <div class="login-logo"><img src="./img/logo.svg" alt="" /></div>
+        <h1 data-i18n="brand_name">هاتف ليبيا</h1>
+        <p data-i18n="login_subtitle">منظومة المقسمات — هاتف ليبيا</p>
+        <form id="loginForm">
+          <label for="loginUsername" data-i18n="login_username_label">اسم المستخدم</label>
+          <input
+            id="loginUsername"
+            type="text"
+            data-i18n-placeholder="login_username_placeholder"
+            placeholder="أدخل اسم المستخدم"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
+          <label for="loginPassword" data-i18n="login_password_label">كلمة المرور</label>
+          <input
+            id="loginPassword"
+            type="password"
+            data-i18n-placeholder="login_password_placeholder"
+            placeholder="أدخل كلمة المرور"
+            autocomplete="current-password"
+            required
+          />
+          <button type="submit" class="button login-button" id="loginSubmit" data-i18n="login_submit">
+            تسجيل الدخول
+          </button>
+          <p id="loginMessage" class="login-message"></p>
         </form>
-      </section>
+      </div>
+    </div>
 
-      <!-- 7. سجل التدقيق -->
-      <section id="view-audit" class="page-view" class="hidden">
-        <div class="section-header">
-          <h2>سجل التدقيق</h2>
-          <button id="refresh-audit-btn" class="btn btn-secondary">تحديث</button>
-        </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>التاريخ</th>
-              <th>المستخدم</th>
-              <th>العملية</th>
-              <th>الكيان</th>
-              <th>العنوان</th>
-            </tr>
-          </thead>
-          <tbody id="audit-tbody"></tbody>
-        </table>
-      </section>
+    <!-- شاشة الإعداد الأولي (إنشاء أول مدير عند خلو القاعدة) -->
+    <div id="setupScreen" class="login-screen is-hidden">
+      <div class="login-top-controls">
+        <button
+          type="button"
+          id="setupLangToggle"
+          class="lang-toggle-button login-lang-toggle"
+          title="Switch to English"
+          aria-label="Switch to English"
+        >
+          EN
+        </button>
+        <div class="login-theme-toggle" data-theme-toggle></div>
+      </div>
+      <div class="login-box">
+        <div class="login-logo"><img src="./img/logo.svg" alt="" /></div>
+        <h1 data-i18n="setup_title">إعداد المنظومة لأول مرة</h1>
+        <p data-i18n="setup_subtitle">أنشئ حساب مدير المنظومة الأول للبدء</p>
+        <form id="setupForm">
+          <label for="setupDisplayName" data-i18n="setup_display_name_label">الاسم الكامل</label>
+          <input
+            id="setupDisplayName"
+            type="text"
+            data-i18n-placeholder="setup_display_name_placeholder"
+            placeholder="مثال: مهند عبدالفتاح بن يوسف"
+            minlength="2"
+            maxlength="150"
+            required
+          />
+          <label for="setupUsername" data-i18n="setup_username_label">اسم المستخدم</label>
+          <input
+            id="setupUsername"
+            type="text"
+            data-i18n-placeholder="setup_username_placeholder"
+            placeholder="مثال: admin"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            minlength="3"
+            maxlength="64"
+            required
+          />
+          <label for="setupPassword" data-i18n="setup_password_label">كلمة المرور</label>
+          <input
+            id="setupPassword"
+            type="password"
+            data-i18n-placeholder="setup_password_placeholder"
+            placeholder="8 أحرف على الأقل"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          />
+          <label for="setupConfirmPassword" data-i18n="setup_confirm_password_label">تأكيد كلمة المرور</label>
+          <input
+            id="setupConfirmPassword"
+            type="password"
+            data-i18n-placeholder="setup_confirm_password_placeholder"
+            placeholder="أعد إدخال كلمة المرور"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          />
+          <button type="submit" class="button login-button" id="setupSubmit" data-i18n="setup_submit">
+            إنشاء حساب المدير والبدء
+          </button>
+          <p id="setupMessage" class="login-message"></p>
+        </form>
+      </div>
+    </div>
 
-      <!-- 8. حول المنظومة -->
-      <section id="view-about" class="page-view" class="hidden">
-        <h2>حول المنظومة</h2>
-        <div class="about-card">
-          <h3>منظومة المقسمات — شركة هاتف ليبيا</h3>
-          <p>نظام داخلي لإدارة المقسمات والمعدات والزبائن والمندوبين.</p>
-          <h4>فريق التطوير والإعداد:</h4>
-          <ul>
-            <li>مهند عبدالفتاح بن يوسف</li>
-            <li>شهد ابوالقاسم عبدالمنعم</li>
-            <li>مصعب مجدي حودانه</li>
-          </ul>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script src="/js/api.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/theme.js"></script>
-  <script src="/js/script.js"></script>
-</body>
+    <script src="./js/theme.js?v=1.0.2"></script>
+    <script src="./js/api.js?v=1.0.2"></script>
+    <script src="./js/i18n.js?v=1.0.2"></script>
+    <script src="./js/script.js?v=1.0.2"></script>
+  </body>
 </html>

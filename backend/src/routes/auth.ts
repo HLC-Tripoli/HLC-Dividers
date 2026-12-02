@@ -188,4 +188,41 @@ export async function registerAuthRoutes(
   app.get('/api/v1/auth/me', { preHandler: requireAuth }, async (request) => {
     return { user: request.authUser };
   });
+
+  app.post<{
+    Body: { currentPassword?: string; newPassword?: string };
+  }>('/api/v1/auth/change-password', { preHandler: requireAuth }, async (request, reply) => {
+    const currentPassword = request.body?.currentPassword ?? '';
+    const newPassword = request.body?.newPassword ?? '';
+
+    if (!currentPassword || newPassword.length < 8) {
+      return reply.code(400).send({ error: 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل' });
+    }
+
+    const { rows } = await pool.query<{ password_hash: string }>(
+      `SELECT password_hash FROM users WHERE id = $1`,
+      [request.authUser!.id]
+    );
+    const user = rows[0];
+    if (!user || !(await argon2.verify(user.password_hash, currentPassword))) {
+      return reply.code(401).send({ error: 'كلمة المرور الحالية غير صحيحة' });
+    }
+
+    const newHash = await argon2.hash(newPassword);
+    await pool.query(`UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2`, [
+      newHash,
+      request.authUser!.id,
+    ]);
+
+    await recordAudit(pool, {
+      userId: request.authUser!.id,
+      username: request.authUser!.username,
+      action: 'CHANGE_PASSWORD',
+      entityType: 'user',
+      entityId: String(request.authUser!.id),
+      ipAddress: request.ip,
+    });
+
+    return { ok: true };
+  });
 }

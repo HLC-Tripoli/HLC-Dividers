@@ -29,6 +29,8 @@ window.Api = {
     apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   logout: () => apiRequest('/auth/logout', { method: 'POST' }),
   me: () => apiRequest('/auth/me'),
+  changePassword: (payload) =>
+    apiRequest('/auth/change-password', { method: 'POST', body: JSON.stringify(payload) }),
 
   getUsers: () => apiRequest('/users'),
   createUser: (payload) =>
