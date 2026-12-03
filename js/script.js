@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const appEl = document.getElementById('app');
   const toastEl = document.getElementById('toast');
 
-  const APP_VERSION = '1.0.4';
+  const APP_VERSION = '1.0.5';
 
   let currentUser = null;
   let activePage = 'home';
