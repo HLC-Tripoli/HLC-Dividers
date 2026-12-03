@@ -108,9 +108,18 @@ test('PATCH /api/v1/users/:id rejects empty fullName when authenticated', async 
   const app = await buildApp(
     {
       async query(sql: string) {
+        if (sql.includes("role = 'admin'")) {
+          return { rows: [{ count: '0' }], rowCount: 1 };
+        }
+        if (sql.includes('INSERT INTO users')) {
+          return {
+            rows: [{ id: 1, username: 'admin', full_name: 'Admin User', role: 'admin', permissions: [] }],
+            rowCount: 1,
+          };
+        }
         if (sql.includes('FROM sessions s')) {
           return {
-            rows: [{ id: 1, username: 'admin', full_name: 'Admin', role: 'admin', permissions: [], is_active: true }],
+            rows: [{ id: 1, username: 'admin', full_name: 'Admin User', role: 'admin', permissions: [], is_active: true }],
             rowCount: 1,
           };
         }
