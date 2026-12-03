@@ -51,7 +51,7 @@ test('GET /api/v1/auth/setup-status returns needsSetup: true when no admin exist
   const app = await buildApp(createMockPool(0), testConfig);
   const res = await app.inject({ method: 'GET', url: '/api/v1/auth/setup-status' });
   assert.equal(res.statusCode, 200);
-  assert.deepEqual(res.json(), { needsSetup: true });
+  assert.deepEqual(res.json(), { needsSetup: true, authenticated: false });
   await app.close();
 });
 
@@ -59,7 +59,7 @@ test('GET /api/v1/auth/setup-status returns needsSetup: false when admin exists'
   const app = await buildApp(createMockPool(1), testConfig);
   const res = await app.inject({ method: 'GET', url: '/api/v1/auth/setup-status' });
   assert.equal(res.statusCode, 200);
-  assert.deepEqual(res.json(), { needsSetup: false });
+  assert.deepEqual(res.json(), { needsSetup: false, authenticated: false });
   await app.close();
 });
 
@@ -101,5 +101,48 @@ test('GET /api/v1/users requires authentication', async () => {
   const app = await buildApp(createMockPool(1), testConfig);
   const res = await app.inject({ method: 'GET', url: '/api/v1/users' });
   assert.equal(res.statusCode, 401);
+  await app.close();
+});
+
+test('PATCH /api/v1/users/:id rejects empty fullName when authenticated', async () => {
+  const app = await buildApp(
+    {
+      async query(sql: string) {
+        if (sql.includes('FROM sessions s')) {
+          return {
+            rows: [{ id: 1, username: 'admin', full_name: 'Admin', role: 'admin', permissions: [], is_active: true }],
+            rowCount: 1,
+          };
+        }
+        return { rows: [], rowCount: 0 };
+      },
+    } as unknown as Pool,
+    testConfig
+  );
+
+  // First setup admin to obtain a real signed session cookie
+  const setupRes = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/setup',
+    payload: { username: 'admin', fullName: 'Admin User', password: 'StrongPassword123!' },
+  });
+  const cookieHeader = setupRes.headers['set-cookie'];
+  const cookie = Array.isArray(cookieHeader) ? cookieHeader[0]?.split(';')[0] : cookieHeader?.split(';')[0];
+
+  const badNameRes = await app.inject({
+    method: 'PATCH',
+    url: '/api/v1/users/1',
+    headers: { cookie: cookie ?? '' },
+    payload: { fullName: ' ' },
+  });
+  assert.equal(badNameRes.statusCode, 400);
+
+  const selfDisableRes = await app.inject({
+    method: 'PATCH',
+    url: '/api/v1/users/1',
+    headers: { cookie: cookie ?? '' },
+    payload: { isActive: false },
+  });
+  assert.equal(selfDisableRes.statusCode, 400);
   await app.close();
 });

@@ -12,6 +12,7 @@ import { registerUserRoutes } from './routes/users.js';
 export async function buildApp(pool: Pool, config: AppConfig) {
   const app = Fastify({
     logger: config.nodeEnv !== 'test',
+    trustProxy: true,
   });
 
   await app.register(cookie, {

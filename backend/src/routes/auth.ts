@@ -12,6 +12,21 @@ function resolveCookieSecure(request: { headers: Record<string, unknown>; protoc
   return proto.split(',')[0]?.trim().toLowerCase() === 'https';
 }
 
+async function resolveSessionTtlHours(pool: Pool, fallbackHours: number): Promise<number> {
+  try {
+    const { rows } = await pool.query<{ value: unknown }>(
+      `SELECT value FROM system_settings WHERE key = 'session_timeout_hours'`
+    );
+    const parsed = Number(rows[0]?.value);
+    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 720) {
+      return Math.floor(parsed);
+    }
+  } catch {
+    // fallback to env config if system_settings is unavailable
+  }
+  return fallbackHours;
+}
+
 function setSessionCookie(
   reply: FastifyReply,
   sessionId: string,
@@ -35,13 +50,29 @@ export async function registerAuthRoutes(
 ) {
   const { requireAuth } = createAuthGuards(pool);
 
-  // التحقق مما إذا كانت المنظومة بحاجة لإعداد أول مدير
-  app.get('/api/v1/auth/setup-status', async () => {
+  // التحقق مما إذا كانت المنظومة بحاجة لإعداد أول مدير وحالة الجلسة الحالية
+  app.get('/api/v1/auth/setup-status', async (request) => {
     const { rows } = await pool.query<{ count: string }>(
       `SELECT COUNT(*)::text AS count FROM users WHERE role = 'admin'`
     );
     const adminCount = Number(rows[0]?.count ?? 0);
-    return { needsSetup: adminCount === 0 };
+
+    let authenticated = false;
+    const rawCookie = request.cookies?.[SESSION_COOKIE_NAME];
+    if (rawCookie) {
+      const unsigned = request.unsignCookie(rawCookie);
+      if (unsigned.valid && unsigned.value) {
+        const sessionRes = await pool.query(
+          `SELECT 1 FROM sessions s
+           JOIN users u ON u.id = s.user_id
+           WHERE s.id = $1 AND s.expires_at > NOW() AND u.is_active = TRUE`,
+          [unsigned.value]
+        );
+        authenticated = (sessionRes.rowCount ?? 0) > 0;
+      }
+    }
+
+    return { needsSetup: adminCount === 0, authenticated };
   });
 
   // إنشاء حساب المدير الأول (يعمل مرة واحدة فقط عند عدم وجود أي مدير)
@@ -89,14 +120,15 @@ export async function registerAuthRoutes(
     if (!user) {
       return reply.code(500).send({ error: 'فشل إنشاء حساب المدير' });
     }
+    const ttlHours = await resolveSessionTtlHours(pool, config.sessionTtlHours);
     const sessionId = crypto.randomUUID();
     await pool.query(
       `INSERT INTO sessions (id, user_id, expires_at)
        VALUES ($1, $2, NOW() + ($3 || ' hours')::interval)`,
-      [sessionId, user.id, String(config.sessionTtlHours)]
+      [sessionId, user.id, String(ttlHours)]
     );
 
-    setSessionCookie(reply, sessionId, config.sessionTtlHours, resolveCookieSecure(request, config));
+    setSessionCookie(reply, sessionId, ttlHours, resolveCookieSecure(request, config));
 
     await recordAudit(pool, {
       userId: user.id,
@@ -151,14 +183,16 @@ export async function registerAuthRoutes(
       return reply.code(403).send({ error: 'تم تعطيل هذا الحساب' });
     }
 
+    await pool.query(`DELETE FROM sessions WHERE expires_at <= NOW()`);
+    const ttlHours = await resolveSessionTtlHours(pool, config.sessionTtlHours);
     const sessionId = crypto.randomUUID();
     await pool.query(
       `INSERT INTO sessions (id, user_id, expires_at)
        VALUES ($1, $2, NOW() + ($3 || ' hours')::interval)`,
-      [sessionId, user.id, String(config.sessionTtlHours)]
+      [sessionId, user.id, String(ttlHours)]
     );
 
-    setSessionCookie(reply, sessionId, config.sessionTtlHours, resolveCookieSecure(request, config));
+    setSessionCookie(reply, sessionId, ttlHours, resolveCookieSecure(request, config));
 
     await recordAudit(pool, {
       userId: user.id,
@@ -184,7 +218,22 @@ export async function registerAuthRoutes(
     if (rawCookie) {
       const unsigned = request.unsignCookie(rawCookie);
       if (unsigned.valid && unsigned.value) {
-        await pool.query('DELETE FROM sessions WHERE id = $1', [unsigned.value]);
+        const { rows } = await pool.query<{ id: number; username: string }>(
+          `DELETE FROM sessions s
+           USING users u
+           WHERE s.id = $1 AND u.id = s.user_id
+           RETURNING u.id, u.username`,
+          [unsigned.value]
+        );
+        if (rows[0]) {
+          await recordAudit(pool, {
+            userId: rows[0].id,
+            username: rows[0].username,
+            action: 'LOGOUT',
+            entityType: 'session',
+            ipAddress: request.ip,
+          });
+        }
       }
     }
     reply.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
@@ -219,6 +268,15 @@ export async function registerAuthRoutes(
       newHash,
       request.authUser!.id,
     ]);
+
+    const rawCookie = request.cookies?.[SESSION_COOKIE_NAME];
+    const currentSessionId = rawCookie ? request.unsignCookie(rawCookie).value : null;
+    if (currentSessionId) {
+      await pool.query(`DELETE FROM sessions WHERE user_id = $1 AND id <> $2`, [
+        request.authUser!.id,
+        currentSessionId,
+      ]);
+    }
 
     await recordAudit(pool, {
       userId: request.authUser!.id,

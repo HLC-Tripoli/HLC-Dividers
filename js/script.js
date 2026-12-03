@@ -5,9 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const appEl = document.getElementById('app');
   const toastEl = document.getElementById('toast');
 
-  const APP_VERSION = '1.0.3';
+  const APP_VERSION = '1.0.4';
 
   let currentUser = null;
+  let activePage = 'home';
   let currentLang = localStorage.getItem('hlc-lang') || 'ar';
   let cachedUsers = [];
   let editingUserId = null;
@@ -38,6 +39,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     updateToday();
+    if (!appEl.hidden) {
+      const titleEl = document.querySelector(`.menu[data-page="${activePage}"] span[data-i18n]`);
+      if (titleEl) document.getElementById('pageTitle').textContent = titleEl.textContent;
+      if (currentUser) {
+        document.getElementById('userRoleLabel').textContent =
+          currentUser.role === 'admin' ? t('role_admin') : t('role_user');
+      }
+      if (activePage === 'users') renderUsersTable();
+      if (activePage === 'audit') loadAuditLogs();
+    }
   }
 
   function updateToday() {
@@ -77,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function switchPage(pageId) {
+    activePage = pageId;
     document.querySelectorAll('.menu').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.page === pageId);
     });
@@ -137,9 +149,13 @@ document.addEventListener('DOMContentLoaded', () => {
   async function init() {
     applyLanguage(currentLang);
     try {
-      const { needsSetup } = await window.Api.getSetupStatus();
+      const { needsSetup, authenticated } = await window.Api.getSetupStatus();
       if (needsSetup) {
         showOnlyScreen('setup');
+        return;
+      }
+      if (!authenticated) {
+        showOnlyScreen('login');
         return;
       }
       const { user } = await window.Api.me();
@@ -162,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirm = document.getElementById('setupConfirmPassword').value;
 
     if (password !== confirm) {
-      msgEl.textContent = 'كلمتا المرور غير متطابقتين';
+      msgEl.textContent = t('msg_password_mismatch');
       return;
     }
 
@@ -264,10 +280,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const payload = { fullName, role };
         if (password) payload.password = password;
         await window.Api.updateUser(editingUserId, payload);
-        showToast('تم تحديث المستخدم');
+        showToast(t('msg_user_updated'));
       } else {
         await window.Api.createUser({ username, fullName, password, role });
-        showToast('تم إضافة المستخدم');
+        showToast(t('msg_user_created'));
       }
       closeUserModal();
       loadUsers();
@@ -295,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const container = document.getElementById('usersTable');
     if (filtered.length === 0) {
-      container.innerHTML = '<div class="empty">لا يوجد مستخدمون مطابقون.</div>';
+      container.innerHTML = `<div class="empty">${escapeHtml(t('empty_users'))}</div>`;
       return;
     }
 
@@ -306,14 +322,14 @@ document.addEventListener('DOMContentLoaded', () => {
         <td>${u.id}</td>
         <td>${escapeHtml(u.fullName)}</td>
         <td dir="ltr">${escapeHtml(u.username)}</td>
-        <td><span class="badge">${u.role === 'admin' ? t('role_admin') : t('role_user')}</span></td>
-        <td><span class="badge ${u.isActive ? 'badge-success' : 'badge-danger'}">${u.isActive ? t('active') : t('disabled')}</span></td>
+        <td><span class="badge">${escapeHtml(u.role === 'admin' ? t('role_admin') : t('role_user'))}</span></td>
+        <td><span class="badge ${u.isActive ? 'badge-success' : 'badge-danger'}">${escapeHtml(u.isActive ? t('active') : t('disabled'))}</span></td>
         <td class="actions-cell">
-          <button type="button" class="button small-button secondary-button" data-edit-user="${u.id}">تعديل</button>
+          <button type="button" class="button small-button secondary-button" data-edit-user="${u.id}">${escapeHtml(t('btn_edit'))}</button>
           ${
             u.id !== currentUser?.id
-              ? `<button type="button" class="button small-button secondary-button" data-toggle-user="${u.id}" data-active="${u.isActive}">${u.isActive ? 'تعطيل' : 'تفعيل'}</button>
-                 <button type="button" class="button small-button danger-button" data-del-user="${u.id}">حذف</button>`
+              ? `<button type="button" class="button small-button secondary-button" data-toggle-user="${u.id}" data-active="${u.isActive}">${escapeHtml(u.isActive ? t('btn_disable') : t('btn_enable'))}</button>
+                 <button type="button" class="button small-button danger-button" data-del-user="${u.id}">${escapeHtml(t('btn_delete'))}</button>`
               : ''
           }
         </td>
@@ -327,11 +343,11 @@ document.addEventListener('DOMContentLoaded', () => {
           <thead>
             <tr>
               <th>#</th>
-              <th>الاسم الكامل</th>
-              <th>اسم المستخدم</th>
-              <th>الدور</th>
-              <th>الحالة</th>
-              <th>إجراءات</th>
+              <th>${escapeHtml(t('col_fullname'))}</th>
+              <th>${escapeHtml(t('col_username'))}</th>
+              <th>${escapeHtml(t('col_role'))}</th>
+              <th>${escapeHtml(t('col_status'))}</th>
+              <th>${escapeHtml(t('col_actions'))}</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -350,7 +366,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
           const isActive = btn.dataset.active === 'true';
           await window.Api.updateUser(btn.dataset.toggleUser, { isActive: !isActive });
-          showToast(isActive ? 'تم تعطيل المستخدم' : 'تم تفعيل المستخدم');
+          showToast(isActive ? t('msg_user_disabled') : t('msg_user_enabled'));
           loadUsers();
         } catch (err) {
           showToast(err.message, true);
@@ -360,9 +376,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     container.querySelectorAll('[data-del-user]').forEach((btn) => {
       btn.addEventListener('click', async () => {
+        if (!window.confirm(t('confirm_delete_user'))) return;
         try {
           await window.Api.deleteUser(btn.dataset.delUser);
-          showToast('تم حذف المستخدم');
+          showToast(t('msg_user_deleted'));
           loadUsers();
         } catch (err) {
           showToast(err.message, true);
@@ -392,7 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirm = document.getElementById('confirmNewPassword').value;
 
     if (newPassword !== confirm) {
-      errEl.textContent = 'كلمتا المرور غير متطابقتين';
+      errEl.textContent = t('msg_password_mismatch');
       errEl.hidden = false;
       return;
     }
@@ -400,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       await window.Api.changePassword({ currentPassword, newPassword });
       e.target.reset();
-      showToast('تم تغيير كلمة المرور بنجاح');
+      showToast(t('msg_password_changed'));
     } catch (err) {
       errEl.textContent = err.message;
       errEl.hidden = false;
@@ -412,17 +429,20 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('settingSystemName').value = settings.system_name || '';
     document.getElementById('settingDefaultLanguage').value = settings.default_language || 'ar';
     document.getElementById('settingSessionHours').value = settings.session_timeout_hours || 24;
+    if (settings.system_name) document.title = settings.system_name;
   }
 
   document.getElementById('settingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
+      const systemName = document.getElementById('settingSystemName').value.trim();
       await window.Api.updateSettings({
-        system_name: document.getElementById('settingSystemName').value.trim(),
+        system_name: systemName,
         default_language: document.getElementById('settingDefaultLanguage').value,
         session_timeout_hours: Number(document.getElementById('settingSessionHours').value),
       });
-      showToast('تم حفظ الإعدادات');
+      if (systemName) document.title = systemName;
+      showToast(t('msg_settings_saved'));
     } catch (err) {
       showToast(err.message, true);
     }
@@ -437,15 +457,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const { logs } = await window.Api.getAuditLogs(params);
     const container = document.getElementById('auditTable');
     if (logs.length === 0) {
-      container.innerHTML = '<div class="empty">لا توجد سجلات مطابقة.</div>';
+      container.innerHTML = `<div class="empty">${escapeHtml(t('empty_audit'))}</div>`;
       return;
     }
 
+    const locale = currentLang === 'en' ? 'en-US' : 'ar-LY';
     const rowsHtml = logs
       .map(
         (log) => `
       <tr>
-        <td>${new Date(log.created_at).toLocaleString('ar-LY')}</td>
+        <td>${new Date(log.created_at).toLocaleString(locale)}</td>
         <td>${escapeHtml(log.username || '-')}</td>
         <td><span class="badge">${escapeHtml(log.action)}</span></td>
         <td>${escapeHtml(log.entity_type || '-')}</td>
@@ -459,11 +480,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <table>
           <thead>
             <tr>
-              <th>التاريخ</th>
-              <th>المستخدم</th>
-              <th>العملية</th>
-              <th>الكيان</th>
-              <th>العنوان</th>
+              <th>${escapeHtml(t('col_date'))}</th>
+              <th>${escapeHtml(t('col_user'))}</th>
+              <th>${escapeHtml(t('col_action'))}</th>
+              <th>${escapeHtml(t('col_entity'))}</th>
+              <th>${escapeHtml(t('col_ip'))}</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>

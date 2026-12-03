@@ -110,16 +110,24 @@ export async function registerUserRoutes(app: FastifyInstance, pool: Pool) {
     let idx = 1;
 
     if (request.body?.fullName !== undefined) {
+      const fullName = request.body.fullName.trim();
+      if (fullName.length < 2 || fullName.length > 150) {
+        return reply.code(400).send({ error: 'الاسم الكامل يجب أن يكون بين 2 و 150 حرفاً' });
+      }
       updates.push(`full_name = $${idx++}`);
-      values.push(request.body.fullName.trim());
+      values.push(fullName);
     }
     if (request.body?.role !== undefined) {
       updates.push(`role = $${idx++}`);
       values.push(request.body.role === 'admin' ? 'admin' : 'user');
     }
     if (request.body?.isActive !== undefined) {
+      const nextActive = Boolean(request.body.isActive);
+      if (request.authUser?.id === userId && !nextActive) {
+        return reply.code(400).send({ error: 'لا يمكنك تعطيل حسابك الحالي' });
+      }
       updates.push(`is_active = $${idx++}`);
-      values.push(Boolean(request.body.isActive));
+      values.push(nextActive);
     }
     if (request.body?.password) {
       if (request.body.password.length < 8) {
@@ -146,12 +154,21 @@ export async function registerUserRoutes(app: FastifyInstance, pool: Pool) {
       return reply.code(404).send({ error: 'المستخدم غير موجود' });
     }
 
+    if (request.body?.isActive === false || request.body?.password) {
+      await pool.query('DELETE FROM sessions WHERE user_id = $1', [userId]);
+    }
+
     await recordAudit(pool, {
       userId: request.authUser?.id,
       username: request.authUser?.username,
       action: 'UPDATE_USER',
       entityType: 'user',
       entityId: String(userId),
+      details: {
+        role: rows[0].role,
+        isActive: rows[0].is_active,
+        passwordChanged: Boolean(request.body?.password),
+      },
       ipAddress: request.ip,
     });
 

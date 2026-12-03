@@ -8,9 +8,9 @@ FROM docker.angie.software/angie:1.12.4-alpine
 # للبناء المحلي). مصدر الحزمة (source) يربط صورة GHCR بالمستودع تلقائياً.
 ARG VCS_REF=""
 ARG IMAGE_VERSION=""
-LABEL org.opencontainers.image.source="https://github.com/Mohandl3G/archive-hlc" \
-      org.opencontainers.image.title="archive-hlc-web" \
-      org.opencontainers.image.description="Archive HLC web - Angie static frontend host and reverse proxy (Hatif Libya electronic archive)" \
+LABEL org.opencontainers.image.source="https://github.com/HLC-Tripoli/HLC-Dividers" \
+      org.opencontainers.image.title="hlc-dividers-web" \
+      org.opencontainers.image.description="HLC-Dividers web - Angie static frontend host and reverse proxy (Hatif Libya dividers system)" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.version="${IMAGE_VERSION}"
 

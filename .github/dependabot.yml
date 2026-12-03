@@ -1,0 +1,21 @@
+# تحديثات أسبوعية تلقائية عبر Dependabot:
+#   - إجراءات GitHub Actions (/)
+#   - صورة Node الأساسية في الخادم (/backend)
+#   - اعتماديات npm في الخادم (/backend)
+#
+# ملاحظة: صورة Angie في deploy/angie غير مدرجة لأن سجلّها (docker.angie.software)
+# غير مدعوم في Dependabot وتُرقّى يدوياً عند الحاجة.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: weekly
