@@ -5,6 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const appEl = document.getElementById('app');
   const toastEl = document.getElementById('toast');
 
+  const APP_VERSION = '1.0.3';
+
   let currentUser = null;
   let currentLang = localStorage.getItem('hlc-lang') || 'ar';
   let cachedUsers = [];
@@ -124,6 +126,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('userAvatar').textContent = (currentUser.fullName || '؟').trim().charAt(0);
     document.getElementById('userRoleLabel').textContent =
       currentUser.role === 'admin' ? t('role_admin') : t('role_user');
+    const sidebarVersion = document.getElementById('sidebarVersion');
+    if (sidebarVersion) {
+      sidebarVersion.textContent = currentUser.role === 'admin' ? `v${APP_VERSION}` : 'v1.0';
+    }
     showOnlyScreen('app');
     switchPage('home');
   }
@@ -221,17 +227,28 @@ document.addEventListener('DOMContentLoaded', () => {
       passwordInput.required = true;
     }
 
-    userModal.classList.add('open');
+    userModal.classList.add('show');
+    if (user) {
+      document.getElementById('userDisplayName').focus();
+    } else {
+      usernameInput.focus();
+    }
   }
 
   function closeUserModal() {
-    userModal.classList.remove('open');
+    userModal.classList.remove('show');
     editingUserId = null;
   }
 
   document.getElementById('addUserButton').addEventListener('click', () => openUserModal());
   document.getElementById('closeUserModal').addEventListener('click', closeUserModal);
   document.getElementById('cancelUserButton').addEventListener('click', closeUserModal);
+  userModal.addEventListener('click', (e) => {
+    if (e.target === userModal) closeUserModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && userModal.classList.contains('show')) closeUserModal();
+  });
 
   userForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -295,7 +312,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" class="button small-button secondary-button" data-edit-user="${u.id}">تعديل</button>
           ${
             u.id !== currentUser?.id
-              ? `<button type="button" class="button small-button danger-button" data-del-user="${u.id}">حذف</button>`
+              ? `<button type="button" class="button small-button secondary-button" data-toggle-user="${u.id}" data-active="${u.isActive}">${u.isActive ? 'تعطيل' : 'تفعيل'}</button>
+                 <button type="button" class="button small-button danger-button" data-del-user="${u.id}">حذف</button>`
               : ''
           }
         </td>
@@ -324,6 +342,19 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.addEventListener('click', () => {
         const u = cachedUsers.find((item) => item.id === Number(btn.dataset.editUser));
         if (u) openUserModal(u);
+      });
+    });
+
+    container.querySelectorAll('[data-toggle-user]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const isActive = btn.dataset.active === 'true';
+          await window.Api.updateUser(btn.dataset.toggleUser, { isActive: !isActive });
+          showToast(isActive ? 'تم تعطيل المستخدم' : 'تم تفعيل المستخدم');
+          loadUsers();
+        } catch (err) {
+          showToast(err.message, true);
+        }
       });
     });
 

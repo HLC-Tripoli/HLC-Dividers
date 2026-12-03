@@ -25,17 +25,17 @@
   --login-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
 
   /* اللون الأساسي (هوية هاتف ليبيا) */
-  --primary: #b5121b;
-  --accent: #b5121b;
-  --accent-hover: #850b12;
-  --accent-soft: #fff0f1;
-  --accent-text: #b5121b;
+  --primary: #15803d;
+  --accent: #15803d;
+  --accent-hover: #166534;
+  --accent-soft: #ecfdf5;
+  --accent-text: #15803d;
 
   /* الأزرار */
   --btn-white-bg: #ffffff;
-  --btn-white-text: #b5121b;
-  --btn-white-hover-bg: #f8e8e9;
-  --btn-white-hover-text: #850b12;
+  --btn-white-text: #15803d;
+  --btn-white-hover-bg: #dcfce7;
+  --btn-white-hover-text: #166534;
   --btn-secondary: #687385;
   --btn-secondary-hover: #4a5361;
   --btn-danger: #991b1b;
@@ -49,7 +49,7 @@
   --input-border: #d9e0e8;
   --search-bg: #e3f0fc;
   --search-border: #b6d6f5;
-  --focus-ring: rgba(181, 18, 27, 0.08);
+  --focus-ring: rgba(21, 128, 61, 0.12);
 
   /* شارات الحالة */
   --status-bg: #fff1d2;
@@ -64,8 +64,8 @@
   --row-hover: #f7fbfe;
 
   /* لافتة الترحيب */
-  --welcome-from: #850b12;
-  --welcome-to: #c9212b;
+  --welcome-from: #166534;
+  --welcome-to: #16a34a;
 
   /* التقارير */
   --report-bg: #fff8f8;
@@ -107,17 +107,17 @@
   --placeholder: #8b95a4;
   --input-text: #e8edf4;
   --close-text: #ffffff;
-  --danger-text: #ff929b;
+  --danger-text: #6ee7b7;
 
   --border: #3a4557;
   --shadow: 0 5px 22px rgba(0, 0, 0, 0.35);
   --login-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
 
-  --primary: #c11721;
-  --accent: #c11721;
-  --accent-hover: #d4252e;
-  --accent-soft: #341a1e;
-  --accent-text: #ff929b;
+  --primary: #16a34a;
+  --accent: #16a34a;
+  --accent-hover: #22c55e;
+  --accent-soft: #132a1e;
+  --accent-text: #6ee7b7;
 
   --btn-secondary: #4a5568;
   --btn-secondary-hover: #5a677d;
@@ -131,7 +131,7 @@
   --input-border: #263140;
   --search-bg: #15202e;
   --search-border: #253448;
-  --focus-ring: rgba(255, 146, 155, 0.2);
+  --focus-ring: rgba(110, 231, 183, 0.22);
 
   --status-bg: #3a2c10;
   --status-text: #f0c674;
@@ -143,8 +143,8 @@
   --thead-text: #ffffff;
   --row-hover: #192230;
 
-  --welcome-from: #70090f;
-  --welcome-to: #b31a22;
+  --welcome-from: #14532d;
+  --welcome-to: #15803d;
 
   --report-bg: #221b1d;
   --report-border: #45272c;
@@ -1318,10 +1318,10 @@ hr,
     --border: #e5e8ee;
     --shadow: none;
     --login-shadow: none;
-    --accent: #b5121b;
-    --accent-hover: #850b12;
-    --accent-soft: #fff0f1;
-    --accent-text: #b5121b;
+    --accent: #15803d;
+    --accent-hover: #166534;
+    --accent-soft: #ecfdf5;
+    --accent-text: #15803d;
     --btn-secondary: #687385;
     --btn-danger: #991b1b;
     --btn-neutral-bg: #f0f2f5;
@@ -1336,8 +1336,8 @@ hr,
     --thead-bg: #fafbfc;
     --thead-text: #616a79;
     --row-hover: #fffafa;
-    --welcome-from: #850b12;
-    --welcome-to: #c9212b;
+    --welcome-from: #166534;
+    --welcome-to: #16a34a;
     --report-bg: #fff8f8;
     --report-border: #f3d9db;
     --toast-bg: #202733;
@@ -2105,8 +2105,8 @@ hr,
   border-color: rgba(37, 99, 235, 0.3);
 }
 .permission-badge.badge-attach_delete {
-  color: #e11d48;
-  border-color: rgba(225, 29, 72, 0.3);
+  color: #059669;
+  border-color: rgba(5, 150, 105, 0.3);
 }
 
 /* ==========================================================================
@@ -2141,7 +2141,7 @@ hr,
   width: 4px;
   height: 20px;
   border-radius: 4px;
-  background: #f43f5e;
+  background: #10b981;
   display: inline-block;
 }
 .custom-section-desc {
@@ -2174,8 +2174,8 @@ hr,
 }
 .custom-team-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(244, 63, 94, 0.4);
-  box-shadow: 0 20px 40px -5px rgba(244, 63, 94, 0.14), 0 10px 15px -5px rgba(0, 0, 0, 0.04);
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 20px 40px -5px rgba(16, 185, 129, 0.14), 0 10px 15px -5px rgba(0, 0, 0, 0.04);
 }
 
 .custom-card-ambient {
@@ -2184,7 +2184,7 @@ hr,
   left: 0;
   right: 0;
   height: 120px;
-  background: radial-gradient(ellipse at 50% -20%, rgba(244, 63, 94, 0.12) 0%, transparent 70%);
+  background: radial-gradient(ellipse at 50% -20%, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -2199,7 +2199,7 @@ hr,
   position: absolute;
   inset: -4px;
   border-radius: 28px;
-  background: linear-gradient(135deg, #f43f5e, #fb7185, #fda4af);
+  background: linear-gradient(135deg, #10b981, #34d399, #6ee7b7);
   opacity: 0.45;
   filter: blur(8px);
   transition: opacity 0.3s;
@@ -2213,18 +2213,18 @@ hr,
   width: 100%;
   height: 100%;
   border-radius: 26px;
-  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
-  border: 2px solid rgba(244, 63, 94, 0.28);
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid rgba(16, 185, 129, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 28px;
   font-weight: 800;
-  color: #be123c;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), 0 8px 18px rgba(244, 63, 94, 0.12);
+  color: #047857;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), 0 8px 18px rgba(16, 185, 129, 0.12);
 }
 .custom-avatar span {
-  background: linear-gradient(135deg, #9f1239, #e11d48);
+  background: linear-gradient(135deg, #065f46, #059669);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -2242,9 +2242,9 @@ hr,
   gap: 6px;
   padding: 5px 14px;
   border-radius: 20px;
-  background: rgba(244, 63, 94, 0.08);
-  border: 1px solid rgba(244, 63, 94, 0.2);
-  color: #be123c;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: #047857;
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 24px;
@@ -2272,13 +2272,13 @@ hr,
   transition: all 0.25s ease;
 }
 .custom-email-btn:hover {
-  background: linear-gradient(135deg, #fff1f2, #ffe4e6);
-  border-color: rgba(244, 63, 94, 0.35);
-  color: #be123c;
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #047857;
   transform: translateY(-2px);
 }
 .custom-email-btn svg {
-  color: #f43f5e;
+  color: #10b981;
 }
 
 /* Dark Mode Overrides for Team Cards */
@@ -2288,24 +2288,24 @@ hr,
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
 }
 [data-theme="dark"] .custom-team-card:hover {
-  border-color: rgba(244, 63, 94, 0.4);
-  box-shadow: 0 20px 45px rgba(225, 29, 72, 0.16);
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 20px 45px rgba(5, 150, 105, 0.16);
 }
 [data-theme="dark"] .custom-card-ambient {
-  background: radial-gradient(ellipse at 50% -20%, rgba(244, 63, 94, 0.25) 0%, transparent 70%);
+  background: radial-gradient(ellipse at 50% -20%, rgba(16, 185, 129, 0.25) 0%, transparent 70%);
 }
 [data-theme="dark"] .custom-avatar-ring {
-  background: linear-gradient(135deg, #f43f5e, #be123c, #881337);
+  background: linear-gradient(135deg, #10b981, #047857, #064e3b);
   opacity: 0.7;
 }
 [data-theme="dark"] .custom-avatar {
   background: linear-gradient(135deg, #1e2433 0%, #111520 100%);
-  border-color: rgba(244, 63, 94, 0.4);
+  border-color: rgba(16, 185, 129, 0.4);
   color: #ffffff;
   box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.1), 0 8px 18px rgba(0, 0, 0, 0.4);
 }
 [data-theme="dark"] .custom-avatar span {
-  background: linear-gradient(135deg, #ffffff, #fecdd3);
+  background: linear-gradient(135deg, #ffffff, #a7f3d0);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -2313,9 +2313,9 @@ hr,
   color: #ffffff;
 }
 [data-theme="dark"] .custom-role-chip {
-  background: rgba(244, 63, 94, 0.12);
-  border-color: rgba(244, 63, 94, 0.28);
-  color: #fda4af;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.28);
+  color: #6ee7b7;
 }
 [data-theme="dark"] .custom-card-actions {
   border-top-color: rgba(255, 255, 255, 0.08);
@@ -2326,8 +2326,8 @@ hr,
   color: #e2e8f0;
 }
 [data-theme="dark"] .custom-email-btn:hover {
-  background: linear-gradient(135deg, rgba(225, 29, 72, 0.18), rgba(244, 63, 94, 0.1));
-  border-color: rgba(244, 63, 94, 0.35);
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.18), rgba(16, 185, 129, 0.1));
+  border-color: rgba(16, 185, 129, 0.35);
   color: #ffffff;
 }
 
@@ -3308,7 +3308,7 @@ input.input-locked {
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);
-  box-shadow: 0 2px 8px rgba(181, 18, 27, 0.2);
+  box-shadow: 0 2px 8px rgba(21, 128, 61, 0.2);
 }
 
 .detail-tab-panel[hidden] {
