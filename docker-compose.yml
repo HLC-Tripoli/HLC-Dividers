@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?يجب ضبط POSTGRES_PASSWORD في ملف .env}
       POSTGRES_DB: ${POSTGRES_DB:-hlc_dividers}
     volumes:
-      - pgdata:/var/lib/postgresql
+      - ${DIVIDERS_PGDATA_PATH:-/root/appdata/hlc-dividers/pgdata}:/var/lib/postgresql
     networks:
       - backend
     healthcheck:
@@ -68,9 +68,6 @@ services:
         condition: service_healthy
     networks:
       - backend
-
-volumes:
-  pgdata:
 
 networks:
   backend:
