@@ -81,7 +81,7 @@ jobs:
             type=raw,value=${{ matrix.component }}-latest,enable={{is_default_branch}}
             type=sha,prefix=${{ matrix.component }}-sha-,format=short
       - name: بناء ونشر الصورة
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
